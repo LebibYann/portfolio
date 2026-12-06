@@ -53,6 +53,11 @@ jobs:
       - name: Lighthouse on the live home page
         if: steps.guard.outputs.skip != 'true'
         run: npx --yes @lhci/cli@0.16.1 collect --config=./lighthouserc.live.json --url="${SITE_URL%/}/"
+      # collect only saves the raw runs: upload (filesystem target) writes the manifest.json
+      # that names the representative run, which write-measures.mjs reads.
+      - name: Save the reports and their manifest
+        if: steps.guard.outputs.skip != 'true'
+        run: npx --yes @lhci/cli@0.16.1 upload --config=./lighthouserc.live.json
       - name: Write the measures
         if: steps.guard.outputs.skip != 'true'
         run: node scripts/write-measures.mjs "${SITE_URL%/}/"

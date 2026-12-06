@@ -2,7 +2,7 @@
 
 Site personnel de développeur, en français et en anglais : expérience, projets avec mon rôle exact, compétences, contact. Trois projets ont une petite simulation interactive dans leur fiche.
 
-Site statique Astro, démos en îlots Preact, déployé sur Cloudflare Pages.
+Site statique Astro, démos en îlots Preact, déployé sur Cloudflare Workers (fichiers statiques).
 
 ## Lancer en local
 
@@ -65,9 +65,9 @@ La CI (`.github/workflows/ci.yml`) refuse une modification qui dépasse l’un d
 | Cumulative Layout Shift | 0,1 |
 | Scores Lighthouse | 90 en performance, 95 ailleurs |
 
-`scripts/check-budget.mjs` lit le build, Lighthouse CI (`lighthouserc.json`) mesure le reste sur le site servi compressé. Pour que le refus soit effectif, rendre le check « CI » obligatoire sur `main` (Settings › Branches).
+`scripts/check-budget.mjs` lit le build, Lighthouse CI (`lighthouserc.json`) mesure le reste sur le site servi compressé. Un push qui dépasse le budget fait échouer le check « CI ». Ce check n’est pas rendu obligatoire sur `main` : le workflow de mesure y pousse directement ses résultats, et une protection de branche exigeant des checks réussis refuserait ce push.
 
-Après chaque déploiement en production, `.github/workflows/measure-live.yml` mesure le site en ligne et enregistre les valeurs dans `src/data/measured.json`. Le tableau des mesures n’apparaît sur la page « Mesures et écoconception » qu’à partir de ce moment.
+Après chaque déploiement en production (le check run de Cloudflare Workers Builds réussi sur `main`), ainsi que chaque lundi, `.github/workflows/measure-live.yml` mesure le site en ligne et enregistre les valeurs dans `src/data/measured.json`. Le tableau des mesures n’apparaît sur la page « Mesures et écoconception » qu’à partir de ce moment.
 
 ## Mettre à jour le contenu
 
@@ -80,16 +80,19 @@ Tout le texte est dans `src/data/` (et les libellés d’interface dans `src/i18
 - **Les liens courts** (`/cv`, `/github`, `/geneweb`…) : `public/_redirects`. Quand une démo est en ligne, changer la cible ici : le lien imprimé sur le CV reste le même.
 - **Les images de partage** (`public/og-fr.png`, `public/og-en.png`) : modèles dans `scripts/og/`, à ouvrir dans Chrome à 1200 × 630 pour une capture.
 
-## Déployer sur Cloudflare Pages
+## Déployer sur Cloudflare Workers
+
+Le site est servi comme fichiers statiques par un Worker, configuré dans `wrangler.jsonc` (dossier `dist`, page 404 personnalisée).
 
 1. Pousser le dépôt sur GitHub.
-2. Dans Cloudflare : Workers & Pages › Create › Pages › Connect to Git, puis choisir le dépôt.
-3. Réglages du build :
-   - Framework preset : Astro
+2. Dans Cloudflare : Workers & Pages › Create › Import a repository, puis choisir le dépôt.
+3. Réglages :
+   - Project name : `portfolio-yann-lebib`, le même que `name` dans `wrangler.jsonc` (sinon le build échoue).
    - Build command : `npm run build`
-   - Build output directory : `dist`
-   - Variable d’environnement `SITE_URL` : l’adresse publique du site, par exemple `https://yannlebib.pages.dev` en attendant le domaine. Sans elle, le build s’arrête : les URL canoniques, le sitemap et `/profile.md` pointeraient vers localhost.
-4. Domaine personnalisé : Custom domains › Set up a domain, puis mettre `SITE_URL` à jour avec le domaine et relancer un déploiement.
-5. Dans GitHub, ajouter la variable de dépôt `SITE_URL` (Settings › Secrets and variables › Actions › Variables) pour la mesure du site en ligne.
+   - Deploy command : `npx wrangler deploy`
+   - Preview builds : désactivés (la CI GitHub vérifie déjà chaque push).
+   - Variable de build `SITE_URL` : l’adresse publique du site, aujourd’hui `https://portfolio-yann-lebib.lebib-yann.workers.dev`. Sans elle, le build s’arrête : les URL canoniques, le sitemap et `/profile.md` pointeraient vers localhost.
+4. Domaine personnalisé : dans le Worker, Settings › Domains & Routes › Add › Custom domain (le domaine doit être géré par Cloudflare), puis mettre `SITE_URL` à jour avec le domaine, ici et dans GitHub, et relancer un déploiement.
+5. Dans GitHub, la variable de dépôt `SITE_URL` (Settings › Secrets and variables › Actions › Variables) donne l’adresse à mesurer.
 
-`public/_redirects` est lu directement par Cloudflare Pages. Statistiques, si besoin : Cloudflare Web Analytics, sans cookie.
+`public/_redirects` est copié dans `dist/` et lu par Cloudflare. Statistiques, si besoin : Cloudflare Web Analytics, sans cookie.

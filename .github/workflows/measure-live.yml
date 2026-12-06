@@ -1,10 +1,13 @@
-# Measures the live site after each production deployment and updates src/data/measured.json,
+# Measures the live site after each production deployment, and every Monday, and updates src/data/measured.json,
 # which the "Measures and eco-design" page displays (the next deployment shows the new values).
+# Cloudflare Workers Builds reports each build as a check run on the commit: the measure starts when that check run
+# succeeds on main, that is once the new version is deployed.
 # Needs the repository variable SITE_URL (Settings > Secrets and variables > Actions > Variables).
 name: Measure the live site
 
 on:
-  deployment_status:
+  check_run:
+    types: [completed]
   workflow_dispatch:
   schedule:
     - cron: '0 6 * * 1'
@@ -12,11 +15,17 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: measure-live
+  cancel-in-progress: false
+
 jobs:
   measure:
     if: >-
-      github.event_name != 'deployment_status' ||
-      (github.event.deployment_status.state == 'success' && contains(github.event.deployment.environment, 'roduction'))
+      github.event_name != 'check_run' ||
+      (github.event.check_run.app.slug == 'cloudflare-workers-and-pages' &&
+       github.event.check_run.conclusion == 'success' &&
+       github.event.check_run.check_suite.head_branch == 'main')
     runs-on: ubuntu-latest
     env:
       SITE_URL: ${{ vars.SITE_URL }}
@@ -27,8 +36,15 @@ jobs:
       - name: Skip the deployment of a measures commit
         id: guard
         run: |
-          if [ "${{ github.event_name }}" = "deployment_status" ] && [ "$(git log -1 --format=%an)" = "github-actions[bot]" ]; then
+          if [ "${{ github.event_name }}" = "check_run" ] && [ "$(git log -1 --format=%an)" = "github-actions[bot]" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check that SITE_URL is set
+        if: steps.guard.outputs.skip != 'true'
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            echo "::error::The repository variable SITE_URL is not set (Settings > Secrets and variables > Actions > Variables)."
+            exit 1
           fi
       - uses: actions/setup-node@v5
         if: steps.guard.outputs.skip != 'true'

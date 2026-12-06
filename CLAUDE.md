@@ -1,6 +1,6 @@
 # Portfolio de Yann Lebib
 
-Site statique Astro, démos interactives en îlots Preact (pas React), déployé sur Cloudflare Pages. Français par défaut, anglais en second. Contenu dans des fichiers de données typés ; `/profile.md` et `/llms.txt` sont générés au build.
+Site statique Astro, démos interactives en îlots Preact (pas React), déployé sur Cloudflare Workers (fichiers statiques, `wrangler.jsonc`). Français par défaut, anglais en second. Contenu dans des fichiers de données typés ; `/profile.md` et `/llms.txt` sont générés au build.
 
 ## Règles absolues
 

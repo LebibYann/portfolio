@@ -141,9 +141,10 @@ const sections = (['experience', 'projects', 'skills', 'about', 'contact'] as co
       width: 100%;
     }
 
+    /* The links wrap onto a second line rather than scroll: every section stays visible. */
     nav ul {
-      gap: 18px;
-      overflow-x: auto;
+      flex-wrap: wrap;
+      gap: 6px 16px;
       white-space: nowrap;
     }
   }

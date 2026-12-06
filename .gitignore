@@ -2,6 +2,12 @@ node_modules/
 dist/
 .astro/
 
+# Wrangler and local secrets
+.wrangler/
+.dev.vars*
+.env
+.env.*
+
 # Lighthouse CI reports
 .lighthouseci/
 

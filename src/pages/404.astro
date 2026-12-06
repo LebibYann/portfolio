@@ -1,0 +1,41 @@
+---
+/** One 404 for both languages: Cloudflare Pages serves /404.html for any unknown path. */
+import Base from '../layouts/Base.astro';
+import { HOME } from '../i18n/lang.ts';
+---
+
+<Base lang="fr" title="Page introuvable · Yann Lebib" description="Cette page n’existe pas." sectionNav={false} noindex>
+  <div class="wrap lost">
+    <h1>Page introuvable</h1>
+    <p>Cette adresse ne mène à rien, ou plus à rien.</p>
+    <p class="actions"><a class="btn btn-main" href={HOME.fr}>Retour à l’accueil</a></p>
+    <div lang="en">
+      <h2>Page not found</h2>
+      <p>This address leads nowhere, or no longer does.</p>
+      <p class="actions"><a class="btn" href={HOME.en}>Back to the home page</a></p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .lost {
+    padding-block: 48px 72px;
+  }
+
+  h1 {
+    font-size: clamp(38px, 5.5vw, 56px);
+  }
+
+  h2 {
+    margin-top: 48px;
+    font-size: 28px;
+  }
+
+  p {
+    margin-top: 12px;
+  }
+
+  .actions {
+    margin-top: 20px;
+  }
+</style>

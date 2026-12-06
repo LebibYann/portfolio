@@ -1,0 +1,178 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.count {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* Queue → runners → node pool: the order a job goes through. */
+.board {
+  display: grid;
+  gap: 8px;
+}
+
+@media (min-width: 760px) {
+  .board {
+    grid-template-columns: 1fr auto 1.15fr auto 1fr;
+    gap: 10px;
+  }
+}
+
+.lane {
+  min-width: 0;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--sheet);
+}
+
+.arrow {
+  justify-self: center;
+  align-self: center;
+  width: 9px;
+  height: 9px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  rotate: 45deg;
+}
+
+@media (min-width: 760px) {
+  .arrow {
+    rotate: -45deg;
+  }
+}
+
+.jobs,
+.slots {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jobs {
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+}
+
+.jobs li,
+.slots li {
+  margin: 0;
+}
+
+.job {
+  padding: 3px 8px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.runner,
+.node,
+.free {
+  display: grid;
+  gap: 2px;
+  min-height: 62px;
+  align-content: center;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 4px;
+}
+
+.runner,
+.node {
+  border: 1px solid var(--forest);
+  background: var(--mine);
+}
+
+.free {
+  border: 1px dashed var(--demo-line, #a9b5a2);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.runnerJob,
+.nodeName {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+/* The machine type is code. */
+.nodeName {
+  font: 600 0.8125rem/1.5 ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
+.runnerStatus {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.nodeIdle {
+  border-style: dashed;
+  background: var(--paper);
+}
+
+/* Time left for the current step: fills once, linearly. */
+.track {
+  display: block;
+  height: 3px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--forest);
+  transform-origin: left;
+  animation-name: fill;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(var(--from));
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.log {
+  padding: 12px 14px;
+  border-left: 3px solid var(--line);
+  background: var(--sheet);
+}
+
+.entries {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+}
+
+.entries:empty {
+  display: none;
+}
+
+.entries li {
+  margin: 0;
+}
+
+/* The latest entry: what just happened. */
+.entries li:last-child {
+  font-weight: 600;
+}

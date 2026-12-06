@@ -1,0 +1,441 @@
+/* Herbarium palette, from the site's tokens (src/styles/global.css). Failure red: 6.2:1 on paper. */
+.demo {
+  --demo-line: #a9b5a2;
+  --demo-fail: #8f3b2a;
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+}
+
+.title {
+  margin: 0;
+  font: 600 1.375rem/1.3 var(--title);
+}
+
+.simulation {
+  padding: 1px 10px;
+  border: 1px dashed var(--muted);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.context {
+  display: grid;
+  gap: 8px;
+  max-width: 72ch;
+}
+
+.context p,
+.note {
+  margin: 0;
+}
+
+/* --- How to read the demo ------------------------------------------------ */
+
+.howTo {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--line);
+  background: var(--sheet);
+}
+
+.howToTitle {
+  margin: 0;
+  font-weight: 600;
+}
+
+.steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  margin: 0;
+  padding-left: 34px;
+  counter-increment: step;
+}
+
+/* A real sequence: numbered. */
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  font: 600 0.8125rem/1 var(--text);
+}
+
+@media (min-width: 860px) {
+  .steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+}
+
+.hint,
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.note {
+  max-width: 72ch;
+  font-size: 0.875rem;
+}
+
+.layout {
+  display: grid;
+  gap: 24px;
+}
+
+@media (min-width: 860px) {
+  .layout {
+    grid-template-columns: minmax(250px, 1fr) 2fr;
+  }
+}
+
+/* --- Pages --------------------------------------------------------------- */
+
+.controls {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.legend,
+.traceTitle {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.pages {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pages li {
+  margin: 0;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--sheet);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .page:hover {
+    border-color: var(--muted);
+  }
+}
+
+.page[aria-pressed='true'] {
+  border-color: var(--forest);
+  background: var(--mine);
+}
+
+.pageName {
+  font-size: 0.9375rem;
+}
+
+/* URLs are code: monospace is meaningful here. */
+.path {
+  grid-column: 1;
+  color: var(--muted);
+  font: 0.75rem/1.5 ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+
+.badgeNew,
+.badgeLegacy {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.badgeNew {
+  background: var(--forest);
+  color: #fff;
+}
+
+.badgeLegacy {
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.progress,
+.done {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.footer {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.done {
+  color: var(--forest);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.migrate,
+.reset {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.migrate {
+  border: 1px solid var(--forest);
+  background: var(--forest);
+  color: #fff;
+}
+
+.migrate:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.reset {
+  border: 1px solid var(--ink);
+  background: var(--sheet);
+  color: var(--ink);
+}
+
+.page:focus-visible,
+.migrate:focus-visible,
+.reset:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 2px;
+}
+
+/* --- Diagram ------------------------------------------------------------- */
+
+.stage {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.diagram {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    'browser proxy'
+    'svelte ocaml';
+  grid-template-columns: 1fr 1fr;
+  gap: 36px 20px;
+  padding: 22px 4px;
+}
+
+@media (min-width: 560px) {
+  .diagram {
+    grid-template-columns: 1fr 1fr 1.2fr;
+    grid-template-areas:
+      'browser proxy svelte'
+      'browser proxy ocaml';
+    gap: 36px 44px;
+  }
+}
+
+.links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.link,
+.linkActive,
+.linkFailed {
+  stroke-width: 2;
+  transition: stroke 0.2s ease;
+}
+
+.link {
+  stroke: var(--demo-line);
+  stroke-dasharray: 4 6;
+}
+
+.linkActive {
+  stroke: var(--forest);
+}
+
+.linkFailed {
+  stroke: var(--demo-fail);
+}
+
+.node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--sheet);
+  transition:
+    border-color 0.2s ease,
+    opacity 0.4s ease;
+}
+
+.browser {
+  grid-area: browser;
+  align-self: center;
+}
+
+.proxy {
+  grid-area: proxy;
+  align-self: center;
+}
+
+.svelte {
+  grid-area: svelte;
+  background: var(--mine);
+}
+
+.ocaml {
+  grid-area: ocaml;
+  background: repeating-linear-gradient(-45deg, var(--sheet) 0 4px, #e3e7dc 4px 5px);
+}
+
+.nodeActive {
+  border-color: var(--forest);
+}
+
+.nodeServed {
+  box-shadow: 0 0 0 2px var(--forest);
+}
+
+.nodeRetired {
+  border-style: dashed;
+  opacity: 0.6;
+}
+
+.nodeName {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.nodeDetail {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* Moved with transform (Web Animations API) between the box borders. */
+.packet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: #fff;
+  font: 600 0.75rem/1.5 var(--text);
+  pointer-events: none;
+}
+
+/* --- Trace --------------------------------------------------------------- */
+
+.trace {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--sheet);
+}
+
+.hops {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 1.4em;
+  font-size: 0.9375rem;
+}
+
+.hops li {
+  margin: 0;
+}
+
+.hopFailed {
+  color: var(--demo-fail);
+}
+
+/* HTTP status codes are code: monospace. */
+.status {
+  margin-right: 6px;
+  font: 600 0.8125rem ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
+.empty,
+.result {
+  margin: 0;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+.result {
+  min-height: 1.6em;
+  font-weight: 600;
+}

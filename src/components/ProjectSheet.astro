@@ -1,0 +1,211 @@
+---
+/**
+ * One project, presented like a herbarium sheet: what it is, a label with its context,
+ * my role, the stack and the links that exist. Slots:
+ * - "figure": shown beside the text (the GeneWeb diagram);
+ * - default: full-width extras under the text (screenshots, wide diagram, demo).
+ */
+import type { Project } from '../data/projects.ts';
+import type { Lang } from '../i18n/lang.ts';
+import { ui } from '../i18n/ui.ts';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+  /** Whether something fills the "figure" slot (a conditional slot always counts as filled). */
+  withFigure?: boolean;
+}
+
+const { project: p, lang, withFigure = false } = Astro.props;
+const t = ui.project;
+const titleId = `project-${p.id}`;
+// Optional links: a button only exists when its URL is filled in.
+const extraLinks = [
+  p.demoUrl && { href: p.demoUrl, label: t.demo[lang] },
+  p.videoUrl && { href: p.videoUrl, label: t.video[lang] },
+  p.apkUrl && { href: p.apkUrl, label: t.apk[lang] },
+  ...(p.otherLinks ?? []).map((link) => ({ href: link.href, label: link.label[lang] })),
+].filter((link) => !!link);
+---
+
+<article class:list={['sheet', { 'with-figure': withFigure }]} aria-labelledby={titleId}>
+  {
+    withFigure && (
+      <div class="figure">
+        <slot name="figure" />
+      </div>
+    )
+  }
+  <div class="text">
+    <h3 id={titleId}>{p.title[lang]}</h3>
+    <p class="summary">{p.summary[lang]}</p>
+    <dl class="label">
+      <dt>{t.frame[lang]}</dt>
+      <dd>{p.frame[lang]}</dd>
+      {
+        p.team && (
+          <>
+            <dt>{t.team[lang]}</dt>
+            <dd>{p.team[lang]}</dd>
+          </>
+        )
+      }
+      <dt>{t.period[lang]}</dt>
+      <dd>{p.period[lang]}</dd>
+    </dl>
+    <h4>{t.role[lang]}</h4>
+    <ul class="role">
+      {p.role[lang].map((item) => <li>{item}</li>)}
+    </ul>
+    {p.note && <p class="note">{p.note[lang]}</p>}
+    {
+      p.sober && (
+        <p class="sober">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 13C3 6 8 3 14 2c0 7-4 11-11 11Z" />
+            <path d="M3 13 9 7" />
+          </svg>
+          <span>
+            <b>{t.sober[lang]}</b> {p.sober[lang]}
+          </span>
+        </p>
+      )
+    }
+    <ul class="stack" aria-label={t.stack[lang]}>
+      {p.stack.map((tech) => <li>{tech}</li>)}
+    </ul>
+    <div class="actions">
+      <a class="btn" href={p.codeUrl}>{t.code[lang]}</a>
+      {
+        extraLinks.map((link) => (
+          <a class="btn" href={link.href}>
+            {link.label}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+  <slot />
+</article>
+
+<style>
+  .sheet {
+    display: grid;
+    gap: 32px;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--sheet);
+  }
+
+  .sheet + .sheet {
+    margin-top: 28px;
+  }
+
+  @media (min-width: 900px) {
+    .sheet {
+      padding: 40px;
+    }
+
+    .with-figure {
+      grid-template-columns: 410px 1fr;
+      gap: 48px;
+    }
+
+    /* Extras under the text take the whole width. */
+    .with-figure > :global(:not(.figure, .text)) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .sheet {
+      padding: 22px 16px;
+    }
+  }
+
+  .text {
+    max-width: 40em;
+  }
+
+  .summary {
+    margin-top: 10px;
+  }
+
+  .label {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 14px;
+    width: fit-content;
+    margin: 18px 0 0;
+    padding: 10px 14px;
+    border: 1px solid var(--ink);
+    font-size: 14.5px;
+  }
+
+  .label dt {
+    color: var(--muted);
+  }
+
+  .label dd {
+    margin: 0;
+  }
+
+  h4 {
+    margin: 22px 0 8px;
+    font-size: 16px;
+  }
+
+  .role {
+    list-style: disc;
+  }
+
+  .note {
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .sober {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: 2px;
+    background: var(--mine);
+    font-size: 15.5px;
+  }
+
+  .sober svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    fill: #bcd3a6;
+    stroke: var(--forest);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stack li {
+    margin: 0;
+    padding: 1px 9px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--paper);
+    font-size: 14px;
+  }
+
+  .actions {
+    margin-top: 20px;
+  }
+</style>

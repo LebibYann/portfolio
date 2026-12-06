@@ -1,0 +1,55 @@
+---
+import { skills } from '../data/skills.ts';
+import type { Lang } from '../i18n/lang.ts';
+import { ui } from '../i18n/ui.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<section class="wrap section" id={ui.ids.skills[lang]} aria-labelledby="skills-title">
+  <h2 id="skills-title">{ui.nav.skills[lang]}</h2>
+  <dl class="skills">
+    {
+      skills.map((group) => (
+        <div class="group">
+          <dt>{group.name[lang]}</dt>
+          <dd>{group.items[lang].join(', ')}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  .skills {
+    display: grid;
+    gap: 0 40px;
+    margin: 0;
+  }
+
+  @media (min-width: 820px) {
+    .skills {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .group {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 16px;
+    padding-block: 14px;
+    border-top: 1px solid var(--line);
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+</style>

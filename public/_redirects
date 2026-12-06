@@ -1,0 +1,9 @@
+# Short links for the CV and LinkedIn. When a demo goes online, change the target here:
+# the link printed on the CV stays the same.
+/cv        /cv-yann-lebib.pdf                          302
+/github    https://github.com/LebibYann                302
+/linkedin  https://www.linkedin.com/in/yannlebib/      302
+/triosigno https://github.com/LebibYann/TrioSignoMobile 302
+/geneweb   https://github.com/LebibYann/Legacy         302
+/infra     https://github.com/LebibYann/InfraAsCode    302
+/area      https://github.com/LebibYann/Area           302

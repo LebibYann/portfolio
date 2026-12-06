@@ -1,0 +1,96 @@
+---
+import { education, jobs } from '../data/experience.ts';
+import { formatPeriod } from '../i18n/format.ts';
+import type { Lang } from '../i18n/lang.ts';
+import { ui } from '../i18n/ui.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<section class="wrap section" id={ui.ids.experience[lang]} aria-labelledby="experience-title">
+  <h2 id="experience-title">{ui.nav.experience[lang]}</h2>
+  <ol class="jobs">
+    {
+      jobs.map((job) => (
+        <li class="job">
+          <p class="when">{formatPeriod(job.start, job.end, lang)}</p>
+          <div>
+            <h3>
+              {job.role[lang]}, {job.company[lang]}
+            </h3>
+            <p class="where">{job.place[lang]}</p>
+            {job.mission && <p class="mission">{job.mission[lang]}</p>}
+            <ul>
+              {job.highlights[lang].map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="school">{education[lang]}</p>
+</section>
+
+<style>
+  /* A real sequence, so a timeline: dates on the left, the job on the right. */
+  .jobs {
+    padding: 0;
+    list-style: none;
+  }
+
+  .job {
+    display: grid;
+    gap: 6px 32px;
+    margin: 0;
+    padding-block: 26px;
+    border-top: 1px solid var(--line);
+  }
+
+  .job:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  @media (min-width: 820px) {
+    .job {
+      grid-template-columns: 190px 1fr;
+    }
+  }
+
+  .when,
+  .where {
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  h3 {
+    font-size: 24px;
+  }
+
+  .where {
+    margin-top: 2px;
+  }
+
+  .mission {
+    max-width: 44em;
+    margin-top: 12px;
+  }
+
+  ul {
+    max-width: 46em;
+    margin-top: 10px;
+    list-style: disc;
+  }
+
+  .school {
+    max-width: 52em;
+    margin-top: 22px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+</style>

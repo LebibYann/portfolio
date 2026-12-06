@@ -1,0 +1,214 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import GenewebDemo from '../demos/geneweb/GenewebDemo.tsx';
+import { GENEWEB_LABELS_EN, GENEWEB_LABELS_FR } from '../demos/geneweb/labels.ts';
+import InfraDemo from '../demos/infra/InfraDemo.tsx';
+import { INFRA_LABELS_EN, INFRA_LABELS_FR } from '../demos/infra/labels.ts';
+import AreaDemo from '../demos/area/AreaDemo.tsx';
+import { AREA_LABELS_EN, AREA_LABELS_FR } from '../demos/area/labels.ts';
+import { otherRepos, projects, type ProjectImage } from '../data/projects.ts';
+import type { Lang } from '../i18n/lang.ts';
+import { ui } from '../i18n/ui.ts';
+import GenewebDiagram from './GenewebDiagram.astro';
+import ProjectSheet from './ProjectSheet.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui.project;
+
+/** Full-size WebP, for the "view full size" links. */
+async function fullSize(image: ProjectImage): Promise<string> {
+  return (await getImage({ src: image.src, format: 'webp', quality: 82 })).src;
+}
+
+const withLinks = await Promise.all(
+  projects.map(async (project) => ({
+    project,
+    images: await Promise.all((project.images ?? []).map(async (image) => ({ image, full: await fullSize(image) }))),
+  })),
+);
+---
+
+<section class="wrap section" id={ui.ids.projects[lang]} aria-labelledby="projects-title">
+  <h2 id="projects-title">{ui.nav.projects[lang]}</h2>
+  {
+    withLinks.map(({ project, images }) => (
+      <ProjectSheet project={project} lang={lang} withFigure={project.id === 'geneweb'}>
+        {project.id === 'geneweb' && <GenewebDiagram slot="figure" lang={lang} />}
+        {project.id === 'infra' &&
+          images.map(({ image, full }) => (
+            <figure class="wide">
+              <Picture src={image.src} alt={image.alt[lang]} formats={['avif', 'webp']} widths={[800, 1300, 2131]} sizes="(min-width: 1080px) 1000px, 100vw" loading="lazy" decoding="async" />
+              <figcaption>
+                {t.designNote[lang]} <a href={full}>{t.fullSize[lang]}</a>
+              </figcaption>
+            </figure>
+          ))}
+        {project.id === 'infra' && (
+          <details class="simulation">
+            <summary class="btn btn-main">{t.simulation[lang]}</summary>
+            <InfraDemo client:visible={{ rootMargin: '200px' }} labels={lang === 'fr' ? INFRA_LABELS_FR : INFRA_LABELS_EN} />
+          </details>
+        )}
+        {project.id === 'area' && (
+          <details class="simulation">
+            <summary class="btn btn-main">{t.simulation[lang]}</summary>
+            <AreaDemo client:visible={{ rootMargin: '200px' }} labels={lang === 'fr' ? AREA_LABELS_FR : AREA_LABELS_EN} />
+          </details>
+        )}
+        {project.id === 'triosigno' && images.length > 0 && (
+          <ul class="phones">
+            {images.map(({ image }) => (
+              <li>
+                <Picture src={image.src} alt={image.alt[lang]} formats={['avif', 'webp']} widths={[240, 480]} sizes="240px" loading="lazy" decoding="async" />
+              </li>
+            ))}
+          </ul>
+        )}
+        {project.id === 'geneweb' && (
+          <details class="simulation">
+            <summary class="btn btn-main">{ui.geneweb.simulation[lang]}</summary>
+            <GenewebDemo client:visible={{ rootMargin: '200px' }} labels={lang === 'fr' ? GENEWEB_LABELS_FR : GENEWEB_LABELS_EN} />
+          </details>
+        )}
+        {project.id === 'geneweb' && (
+          <div class="shots">
+            <h4>{t.screenshots[lang]}</h4>
+            <ul>
+              {images.map(({ image, full }) => (
+                <li>
+                  <a href={full}>
+                    <Picture src={image.src} alt={image.alt[lang]} formats={['avif', 'webp']} widths={[330, 660]} sizes="(min-width: 1080px) 320px, (min-width: 600px) 33vw, 100vw" loading="lazy" decoding="async" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </ProjectSheet>
+    ))
+  }
+  <p class="others">
+    {t.otherRepos[lang]}{lang === 'fr' ? '\u00a0:' : ':'}{' '}
+    {
+      otherRepos.map((repo, i) => (
+        <>
+          <a href={repo.href}>{repo.name}</a> ({repo.what[lang]}){i < otherRepos.length - 1 ? ', ' : '.'}
+        </>
+      ))
+    }
+  </p>
+</section>
+
+<style>
+  .wide {
+    margin: 0;
+  }
+
+  .wide :global(img),
+  .shots :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    background: #fff;
+  }
+
+  .wide figcaption {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+
+  .shots h4 {
+    margin: 0 0 10px;
+    font-size: 16px;
+  }
+
+  .shots ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .shots li {
+    margin: 0;
+  }
+
+  .shots :global(img) {
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top left;
+  }
+
+  /* Without JavaScript the simulations could not run: they are not offered. */
+  :global(html:not(.js)) .simulation {
+    display: none;
+  }
+
+  /* The demo's code only loads once the visitor opens it: closed, it is never visible. */
+  .simulation summary {
+    width: fit-content;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .simulation summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .simulation summary::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    margin-left: 12px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    rotate: 45deg;
+    translate: 0 -2px;
+  }
+
+  .simulation[open] summary {
+    margin-bottom: 18px;
+  }
+
+  .simulation[open] summary::after {
+    rotate: -135deg;
+    translate: 0 2px;
+  }
+
+  /* TrioSigno: phone screenshots in a plain frame, shown only once they exist. */
+  .phones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .phones li {
+    width: min(240px, 100%);
+    margin: 0;
+    padding: 10px;
+    border: 1px solid var(--ink);
+    border-radius: 28px;
+    background: var(--ink);
+  }
+
+  .phones :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 19px;
+  }
+
+  .others {
+    margin-top: 28px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+</style>

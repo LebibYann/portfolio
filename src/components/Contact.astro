@@ -1,0 +1,31 @@
+---
+import { person } from '../data/site.ts';
+import type { Lang } from '../i18n/lang.ts';
+import { ui } from '../i18n/ui.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<section class="wrap section" id={ui.ids.contact[lang]} aria-labelledby="contact-title">
+  <h2 id="contact-title">{ui.nav.contact[lang]}</h2>
+  <p class="text">{ui.contact.text[lang]}</p>
+  <div class="actions">
+    <a class="btn btn-main" href={`mailto:${person.email}`}>{person.email}</a>
+    <a class="btn" href={person.linkedin}>LinkedIn</a>
+    <a class="btn" href={person.github}>GitHub</a>
+  </div>
+</section>
+
+<style>
+  .text {
+    font-size: 19px;
+  }
+
+  .actions {
+    margin-top: 18px;
+  }
+</style>

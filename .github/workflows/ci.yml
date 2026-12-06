@@ -1,0 +1,29 @@
+# Types, build and performance budget on every push and pull request.
+# Make this check required on main (branch protection) so that a change over budget cannot be merged.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Build
+        run: npm run build
+        env:
+          # The pages are served locally for Lighthouse: canonical URLs must match.
+          SITE_URL: http://127.0.0.1:4322
+      - name: Performance budget, from the build
+        run: node scripts/check-budget.mjs
+      - name: Performance budget, Lighthouse mobile
+        run: npx --yes @lhci/cli@0.16.1 autorun

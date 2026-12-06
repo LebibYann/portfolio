@@ -1,0 +1,50 @@
+---
+import { about, aboutSources } from '../data/about.ts';
+import type { Lang } from '../i18n/lang.ts';
+import { ui } from '../i18n/ui.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const colon = lang === 'fr' ? ' :' : ':';
+---
+
+<section class="wrap section" id={ui.ids.about[lang]} aria-labelledby="about-title">
+  <h2 id="about-title">{ui.nav.about[lang]}</h2>
+  <div class="about">
+    {about[lang].map((paragraph) => <p>{paragraph}</p>)}
+    <p class="sources">
+      {ui.about.sources[lang]}{colon}{' '}
+      {
+        aboutSources.map((source, i) => (
+          <>
+            <a href={source.href}>{source.label[lang]}</a>
+            {i < aboutSources.length - 1 ? ', ' : '.'}
+          </>
+        ))
+      }
+    </p>
+  </div>
+</section>
+
+<style>
+  .about {
+    max-width: 44em;
+  }
+
+  .about p {
+    font-size: 19px;
+  }
+
+  .about p + p {
+    margin-top: 16px;
+  }
+
+  .about .sources {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+</style>

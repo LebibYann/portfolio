@@ -1,0 +1,49 @@
+# Measures the live site after each production deployment and updates src/data/measured.json,
+# which the "Measures and eco-design" page displays (the next deployment shows the new values).
+# Needs the repository variable SITE_URL (Settings > Secrets and variables > Actions > Variables).
+name: Measure the live site
+
+on:
+  deployment_status:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: write
+
+jobs:
+  measure:
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' && contains(github.event.deployment.environment, 'roduction'))
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Skip the deployment of a measures commit
+        id: guard
+        run: |
+          if [ "${{ github.event_name }}" = "deployment_status" ] && [ "$(git log -1 --format=%an)" = "github-actions[bot]" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v5
+        if: steps.guard.outputs.skip != 'true'
+        with:
+          node-version-file: .node-version
+      - name: Lighthouse on the live home page
+        if: steps.guard.outputs.skip != 'true'
+        run: npx --yes @lhci/cli@0.16.1 collect --config=./lighthouserc.live.json --url="${SITE_URL%/}/"
+      - name: Write the measures
+        if: steps.guard.outputs.skip != 'true'
+        run: node scripts/write-measures.mjs "${SITE_URL%/}/"
+      - name: Commit them
+        if: steps.guard.outputs.skip != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/measured.json
+          git diff --cached --quiet || { git commit -m "Mesures du site en ligne"; git push; }

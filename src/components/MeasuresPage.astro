@@ -1,0 +1,240 @@
+---
+/**
+ * "Measures and eco-design": what can be checked about this site, rather than taken on trust.
+ * The performance budget only appears once the CI check writes src/data/measured.json.
+ */
+import Base from '../layouts/Base.astro';
+import { budget, facts, formatMeasure, measured, rgesnDeclarationUrl, sources } from '../data/measures.ts';
+import { MEASURES, type Lang } from '../i18n/lang.ts';
+import { ui } from '../i18n/ui.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const title = `${ui.footer.measures[lang]} · Yann Lebib`;
+const description = fr
+  ? 'Les choix techniques de ce site, et comment les vérifier : pages statiques, aucun traceur, budget de performance.'
+  : 'The technical choices behind this site, and how to check them: static pages, no trackers, a performance budget.';
+const date = measured
+  ? new Intl.DateTimeFormat(fr ? 'fr-FR' : 'en-GB', { dateStyle: 'long' }).format(new Date(measured.date))
+  : '';
+---
+
+<Base lang={lang} paths={MEASURES} title={title} description={description} sectionNav={false}>
+  <div class="wrap doc">
+    <header class="head">
+      <h1>{ui.footer.measures[lang]}</h1>
+      <p>
+        {
+          fr
+            ? 'Ce qui permet de vérifier les choix techniques de ce site plutôt que de les croire sur parole.'
+            : 'What lets you check the technical choices behind this site, rather than take them on trust.'
+        }
+      </p>
+    </header>
+
+    <section aria-labelledby="choices">
+      <h2 id="choices">{fr ? 'Ce que fait le site' : 'What the site does'}</h2>
+      <ul class="facts">
+        {facts[lang].map((fact) => <li>{fact}</li>)}
+      </ul>
+      <p class="hint">
+        {
+          fr
+            ? 'Tout cela se vérifie dans l’onglet Réseau des outils de développement du navigateur.'
+            : 'All of this can be checked in the Network tab of the browser’s developer tools.'
+        }
+      </p>
+    </section>
+
+    {
+      measured && (
+        <section aria-labelledby="budget">
+          <h2 id="budget">{fr ? 'Budget de performance' : 'Performance budget'}</h2>
+          <p>
+            {fr
+              ? 'Chaque modification du site passe par la CI. Si elle dépasse l’un de ces seuils, elle est refusée. Les valeurs mesurées sont régénérées à chaque déploiement, à partir du site en ligne.'
+              : 'Every change to the site goes through CI. If it exceeds one of these thresholds, it is rejected. The measured values are regenerated on every deployment, from the live site.'}
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{fr ? 'Indicateur' : 'Indicator'}</th>
+                <th scope="col">{fr ? 'Seuil' : 'Threshold'}</th>
+                <th scope="col">{fr ? 'Mesuré' : 'Measured'}</th>
+                <th scope="col">{fr ? 'Pourquoi' : 'Why'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {budget.map((row) => (
+                <tr>
+                  <th scope="row">{row.label[lang]}</th>
+                  <td class="num" data-label={fr ? 'Seuil' : 'Threshold'}>
+                    {row.limit[lang]}
+                  </td>
+                  <td class="num" data-label={fr ? 'Mesuré' : 'Measured'}>
+                    {formatMeasure(measured, row.id, lang)}
+                  </td>
+                  <td>{row.why[lang]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="hint">
+            {fr ? `Dernière mesure : ${date}, sur ${measured.url}.` : `Last measured: ${date}, on ${measured.url}.`}
+          </p>
+        </section>
+      )
+    }
+
+    {
+      rgesnDeclarationUrl && (
+        <section aria-labelledby="rgesn">
+          <h2 id="rgesn">{fr ? 'Déclaration d’écoconception' : 'Eco-design declaration'}</h2>
+          <p>
+            {fr ? 'Le ' : 'The '}
+            <a href={sources.rgesn} hreflang="fr">
+              {fr
+                ? 'référentiel général d’écoconception de services numériques (RGESN)'
+                : 'French general eco-design guidelines for digital services (RGESN)'}
+            </a>
+            {fr
+              ? ' compte 78 critères. La déclaration du site les reprend un par un.'
+              : ' has 78 criteria. The site’s declaration goes through them one by one.'}
+          </p>
+          <p>
+            <a href={rgesnDeclarationUrl}>{fr ? 'Lire la déclaration' : 'Read the declaration'}</a>
+          </p>
+        </section>
+      )
+    }
+
+    <section aria-labelledby="carbon">
+      <h2 id="carbon">{fr ? 'Pourquoi pas de bilan carbone de la page' : 'Why no carbon figure for the page'}</h2>
+      <p>
+        {
+          fr
+            ? 'Les calculateurs qui convertissent le poids d’une page en CO₂ reposent sur une estimation '
+            : 'Calculators that turn a page’s weight into CO₂ rely on an estimate that is '
+        }
+        <a href={sources.carbon} hreflang="en">{fr ? 'contestée' : 'disputed'}</a>
+        {
+          fr
+            ? ' : le poids transféré reflète mal l’énergie réellement consommée. Cette page n’affiche donc que des grandeurs mesurées.'
+            : ': the data transferred says little about the energy actually used. This page therefore only shows measured quantities.'
+        }
+      </p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .head {
+    padding-block: 24px 8px;
+  }
+
+  .head h1 {
+    font-size: clamp(38px, 5.5vw, 56px);
+  }
+
+  .head p {
+    max-width: 40em;
+    margin-top: 14px;
+    font-size: 18px;
+  }
+
+  section {
+    padding-block: 36px;
+  }
+
+  h2 {
+    margin-bottom: 14px;
+    font-size: 30px;
+  }
+
+  p {
+    max-width: 44em;
+  }
+
+  .facts {
+    display: grid;
+    gap: 8px;
+    max-width: 44em;
+    list-style: disc;
+  }
+
+  .hint {
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  table {
+    width: 100%;
+    max-width: 60em;
+    margin-top: 18px;
+    border-collapse: collapse;
+    font-size: 15.5px;
+  }
+
+  th,
+  td {
+    padding: 10px 14px 10px 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    font-weight: 600;
+  }
+
+  tbody th {
+    font-weight: 400;
+  }
+
+  .num {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* On a phone, each row becomes a small block: four columns would not fit. */
+  @media (max-width: 640px) {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tr {
+      display: grid;
+      gap: 2px;
+      padding-block: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th,
+    td {
+      padding: 0;
+      border: 0;
+    }
+
+    tbody th {
+      font-weight: 600;
+    }
+
+    .num::before {
+      content: attr(data-label) ' : ';
+      color: var(--muted);
+    }
+
+    :global(html[lang='en']) .num::before {
+      content: attr(data-label) ': ';
+    }
+  }
+</style>

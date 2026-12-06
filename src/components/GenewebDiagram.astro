@@ -1,0 +1,285 @@
+---
+/**
+ * GeneWeb architecture. Two buttons trace the route of a request: a rewritten page
+ * is served by the new front end, any other page goes to the original GeneWeb.
+ * Without JavaScript the buttons stay hidden and the caption explains both routes.
+ */
+import type { Lang } from '../i18n/lang.ts';
+import { ui } from '../i18n/ui.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui.geneweb;
+
+type BoxId = 'browser' | 'proxy' | 'front' | 'back' | 'legacy';
+interface Box {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly label: string;
+  readonly sub?: string;
+  /** Part of the work I did. */
+  readonly mine?: boolean;
+  readonly legacy?: boolean;
+}
+
+const H = 52;
+const COLUMN = 152;
+const boxes: Record<BoxId, Box> = {
+  browser: { x: 6, y: 108, w: 98, label: t.browser[lang] },
+  proxy: { x: 126, y: 108, w: 124, label: t.proxy[lang], sub: t.teammates[lang] },
+  front: { x: 274, y: 20, w: COLUMN, label: t.front[lang], sub: 'SvelteKit', mine: true },
+  back: { x: 274, y: 108, w: COLUMN, label: t.back[lang], sub: 'FastAPI', mine: true },
+  legacy: { x: 274, y: 196, w: COLUMN, label: t.legacy[lang], sub: 'OCaml', legacy: true },
+};
+
+type Point = readonly [number, number];
+const left = (b: Box): Point => [b.x, b.y + H / 2];
+const right = (b: Box): Point => [b.x + b.w, b.y + H / 2];
+const top = (b: Box): Point => [b.x + b.w / 2, b.y];
+const bottom = (b: Box): Point => [b.x + b.w / 2, b.y + H];
+
+/** Straight line, or an S-curve when the two points are not aligned. */
+function link([x1, y1]: Point, [x2, y2]: Point): string {
+  if (x1 === x2 || y1 === y2) return `M${x1} ${y1} L${x2} ${y2}`;
+  const mid = (x1 + x2) / 2;
+  return `M${x1} ${y1} C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`;
+}
+
+const { browser, proxy, front, back, legacy } = boxes;
+const wires = [link(right(browser), left(proxy)), link(right(proxy), left(front)), link(right(proxy), left(legacy)), link(bottom(front), top(back))];
+const tests = link(bottom(back), top(legacy));
+const testsLabel: Point = [bottom(back)[0] + 7, (bottom(back)[1] + top(legacy)[1]) / 2 + 5];
+const routes = {
+  new: `${link(right(browser), left(proxy))} ${link(right(proxy), left(front))}`,
+  old: `${link(right(browser), left(proxy))} ${link(right(proxy), left(legacy))}`,
+};
+const captions = { idle: t.idle[lang], new: t.newRoute[lang], old: t.oldRoute[lang] };
+const patternId = `hatch-${lang}`;
+---
+
+<figure class="diagram" data-route="" data-captions={JSON.stringify(captions)}>
+  <div class="routes" role="group" aria-label={t.follow[lang]}>
+    <span>{t.follow[lang]}</span>
+    <button class="chip" type="button" aria-pressed="false" data-set="new">{t.newPage[lang]}</button>
+    <button class="chip" type="button" aria-pressed="false" data-set="old">{t.oldPage[lang]}</button>
+  </div>
+  <svg viewBox="0 0 432 252" role="img" aria-label={t.title[lang]}>
+    <defs>
+      <pattern id={patternId} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="5" class="hatch"></line>
+      </pattern>
+    </defs>
+    {wires.map((d) => <path class="wire" d={d} />)}
+    <path class="wire wire-tests" d={tests} />
+    <text class="wire-label" x={testsLabel[0]} y={testsLabel[1]}>{t.tests[lang]}</text>
+    <path class="route route-new" pathLength="1" d={routes.new} />
+    <path class="route route-old" pathLength="1" d={routes.old} />
+    {
+      (Object.entries(boxes) as [BoxId, Box][]).map(([id, b]) => (
+        <g class:list={['box', `box-${id}`, { mine: b.mine }]}>
+          <rect class="body" x={b.x} y={b.y} width={b.w} height={H} rx="4" />
+          {b.legacy && <rect class="hatch-fill" x={b.x + 1} y={b.y + 1} width={b.w - 2} height={H - 2} rx="3" style={`fill: url(#${patternId})`} />}
+          <rect class="served" x={b.x - 3} y={b.y - 3} width={b.w + 6} height={H + 6} rx="6" />
+          <text class="box-label" x={b.x + 10} y={b.y + (b.sub ? H / 2 - 3 : H / 2 + 5)}>
+            {b.label}
+          </text>
+          {b.sub && (
+            <text class="box-sub" x={b.x + 10} y={b.y + H / 2 + 15}>
+              {b.sub}
+            </text>
+          )}
+        </g>
+      ))
+    }
+  </svg>
+  <p class="caption" aria-live="polite">{captions.idle}</p>
+  <p class="key"><span aria-hidden="true"></span>{t.key[lang]}</p>
+</figure>
+
+<script is:inline>
+  // Pressing a route traces it; pressing it again clears it. Kept inline: no extra request.
+  for (const figure of document.querySelectorAll('.diagram[data-captions]')) {
+    const captions = JSON.parse(figure.dataset.captions);
+    const caption = figure.querySelector('.caption');
+    const chips = figure.querySelectorAll('[data-set]');
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        const next = figure.dataset.route === chip.dataset.set ? '' : chip.dataset.set;
+        figure.dataset.route = next;
+        for (const other of chips) other.setAttribute('aria-pressed', String(other.dataset.set === next));
+        caption.textContent = captions[next || 'idle'];
+      });
+    }
+  }
+</script>
+
+<style>
+  .diagram {
+    margin: 0;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .routes {
+    display: none;
+  }
+
+  :global(.js) .routes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .routes span {
+    flex-basis: 100%;
+    color: var(--muted);
+    font-size: 14.5px;
+  }
+
+  .chip {
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: var(--sheet);
+    color: var(--ink);
+    font: 600 14px var(--text);
+    cursor: pointer;
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 150ms ease;
+  }
+
+  .chip[aria-pressed='true'] {
+    border-color: var(--forest);
+    background: var(--forest);
+    color: #fff;
+  }
+
+  .chip:active {
+    transform: scale(0.97);
+  }
+
+  .box .body {
+    fill: var(--sheet);
+    stroke: var(--ink);
+    stroke-width: 1.1;
+  }
+
+  .box.mine .body {
+    fill: var(--mine);
+  }
+
+  .hatch {
+    stroke: #c4cbb8;
+    stroke-width: 1.2;
+  }
+
+  .box .served {
+    fill: none;
+    stroke: var(--forest);
+    stroke-width: 2.5;
+    opacity: 0;
+    transition: opacity 200ms var(--ease-out);
+  }
+
+  .box-label {
+    font: 600 14px var(--text);
+    fill: var(--ink);
+  }
+
+  .box-sub {
+    font: 13px var(--text);
+    fill: var(--muted);
+  }
+
+  .wire {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1;
+  }
+
+  .wire-tests {
+    stroke: var(--muted);
+    stroke-dasharray: 3 3;
+  }
+
+  .wire-label {
+    font: 12.5px var(--text);
+    fill: var(--muted);
+  }
+
+  /* The route is drawn along its length when chosen: it shows the direction of the request. */
+  .route {
+    fill: none;
+    stroke: var(--forest);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  [data-route='new'] .route-new,
+  [data-route='old'] .route-old {
+    opacity: 1;
+    stroke-dashoffset: 0;
+    transition:
+      stroke-dashoffset 550ms var(--ease-in-out),
+      opacity 100ms linear;
+  }
+
+  [data-route='new'] .box-front .served,
+  [data-route='old'] .box-legacy .served {
+    opacity: 1;
+    transition-delay: 450ms;
+  }
+
+  .caption {
+    min-height: 3.2em;
+    margin-top: 12px;
+    font-size: 15px;
+  }
+
+  .key {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .key span {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 6px;
+    border: 1px solid var(--ink);
+    background: var(--mine);
+    vertical-align: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .route,
+    [data-route] .route {
+      stroke-dashoffset: 0;
+      transition: opacity 150ms ease !important;
+    }
+
+    [data-route] .served {
+      transition-delay: 0s !important;
+    }
+
+    .chip:active {
+      transform: none;
+    }
+  }
+</style>

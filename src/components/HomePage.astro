@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import type { Lang } from '../i18n/lang.ts';
+import About from './About.astro';
+import Contact from './Contact.astro';
+import Experience from './Experience.astro';
+import Hero from './Hero.astro';
+import Projects from './Projects.astro';
+import Skills from './Skills.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<Base lang={lang}>
+  <Hero lang={lang} />
+  <Experience lang={lang} />
+  <Projects lang={lang} />
+  <Skills lang={lang} />
+  <About lang={lang} />
+  <Contact lang={lang} />
+</Base>

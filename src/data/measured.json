@@ -4,7 +4,7 @@
   "weightKB": 54,
   "requests": 5,
   "jsKB": 12.6,
-  "lcpSeconds": 0.93,
+  "lcpSeconds": 1.07,
   "cls": 0,
   "lighthouse": {
     "performance": 100,

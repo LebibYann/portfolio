@@ -22,6 +22,33 @@ const { lang, paths = HOME, title = ui.meta.title[lang], description = ui.meta.d
 const other: Lang = lang === 'fr' ? 'en' : 'fr';
 const canonical = new URL(paths[lang], Astro.site);
 const home = HOME[lang];
+
+/**
+ * Structured data for Google on the home pages: a profile page about one person, with the
+ * other profiles (sameAs) that belong to the same person. Only facts already shown on the site.
+ */
+const isHome = paths[lang] === HOME[lang];
+const profileJsonLd =
+  isHome && !noindex
+    ? JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'ProfilePage',
+        url: canonical.href,
+        inLanguage: lang,
+        mainEntity: {
+          '@type': 'Person',
+          '@id': new URL('/#person', Astro.site).href,
+          name: person.name,
+          jobTitle: person.role[lang],
+          url: new URL(HOME.fr, Astro.site).href,
+          alumniOf: [
+            { '@type': 'CollegeOrUniversity', name: 'Epitech' },
+            { '@type': 'CollegeOrUniversity', name: 'TH Köln' },
+          ],
+          sameAs: [person.github, person.linkedin],
+        },
+      }).replaceAll('<', '\\u003c')
+    : null;
 const sections = (['experience', 'projects', 'skills', 'about', 'contact'] as const).map((key) => ({
   href: `${home}#${ui.ids[key][lang]}`,
   label: ui.nav[key][lang],
@@ -60,6 +87,7 @@ const sections = (['experience', 'projects', 'skills', 'about', 'contact'] as co
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="text/markdown" href={PROFILE[lang]} title={lang === 'fr' ? 'Profil en Markdown' : 'Profile in Markdown'} />
+    {profileJsonLd && <script is:inline type="application/ld+json" set:html={profileJsonLd} />}
     <link rel="preload" href="/fonts/alegreya-600.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>

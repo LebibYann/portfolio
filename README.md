@@ -91,7 +91,7 @@ Le site est servi comme fichiers statiques par un Worker, configuré dans `wrang
    - Build command : `npm run build`
    - Deploy command : `npx wrangler deploy`
    - Preview builds : désactivés (la CI GitHub vérifie déjà chaque push).
-   - Variable de build `SITE_URL` : l’adresse publique du site, aujourd’hui `https://portfolio-yann-lebib.lebib-yann.workers.dev`. Sans elle, le build s’arrête : les URL canoniques, le sitemap et `/profile.md` pointeraient vers localhost.
+   - Variable de build `SITE_URL` : l’adresse publique du site, `https://yann-lebib.dev`. Sans elle, le build s’arrête : les URL canoniques, le sitemap et `/profile.md` pointeraient vers localhost.
 4. Domaine personnalisé : dans le Worker, Settings › Domains & Routes › Add › Custom domain (le domaine doit être géré par Cloudflare), puis mettre `SITE_URL` à jour avec le domaine, ici et dans GitHub, et relancer un déploiement.
 5. Dans GitHub, la variable de dépôt `SITE_URL` (Settings › Secrets and variables › Actions › Variables) donne l’adresse à mesurer.
 

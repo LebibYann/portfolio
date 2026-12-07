@@ -1,10 +1,10 @@
 {
   "date": "2026-12-07",
-  "url": "https://portfolio-yann-lebib.lebib-yann.workers.dev/",
-  "weightKB": 43,
-  "requests": 3,
-  "jsKB": 2.3,
-  "lcpSeconds": 0.97,
+  "url": "https://yann-lebib.dev/",
+  "weightKB": 54,
+  "requests": 5,
+  "jsKB": 12.6,
+  "lcpSeconds": 0.93,
   "cls": 0,
   "lighthouse": {
     "performance": 100,

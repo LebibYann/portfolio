@@ -34,6 +34,14 @@ export const skills: readonly SkillGroup[] = [
     },
   },
   {
+    // Yann's own practice; this repo shows it (CLAUDE.md, .claude/skills, CI checks).
+    name: { fr: 'Ingénierie agentique', en: 'Agentic engineering' },
+    items: {
+      fr: ['Claude Code', 'MCP', 'règles de projet pour les agents', 'étapes de revue', 'contrôles qualité en CI'],
+      en: ['Claude Code', 'MCP', 'project rules for agents', 'review steps', 'quality checks in CI'],
+    },
+  },
+  {
     name: { fr: 'Aussi', en: 'Also' },
     items: same(['Python (PyTorch, pandas, NumPy)', 'C', 'C++']),
   },

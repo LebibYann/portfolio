@@ -1,9 +1,8 @@
 ---
-import { leafCaption, person } from '../data/site.ts';
+import { person } from '../data/site.ts';
 import { hasCv as cvExists } from '../lib/cv.ts';
 import type { Lang } from '../i18n/lang.ts';
 import { ui } from '../i18n/ui.ts';
-import LeafNetwork from './LeafNetwork.astro';
 
 interface Props {
   lang: Lang;
@@ -12,7 +11,6 @@ interface Props {
 const { lang } = Astro.props;
 // No broken links: the CV button only exists once the PDF is in public/.
 const hasCv = cvExists();
-const caption = leafCaption[lang];
 ---
 
 <section class="wrap hero" aria-label={ui.hero.label[lang]}>
@@ -28,27 +26,16 @@ const caption = leafCaption[lang];
       <a class="btn" href={person.linkedin}>LinkedIn</a>
     </div>
   </div>
-  <figure class="specimen">
-    <span class="tape tape-top" aria-hidden="true"></span>
-    <LeafNetwork />
-    <span class="tape tape-stem" aria-hidden="true"></span>
-    <figcaption class="tag"><b>{caption.title}</b> {caption.text}</figcaption>
-  </figure>
 </section>
 
 <style>
   .hero {
-    display: grid;
-    gap: 40px;
-    align-items: center;
     padding-block: 36px 40px;
   }
 
   @media (min-width: 900px) {
     .hero {
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 56px;
-      padding-block: 48px;
+      padding-block: 56px;
     }
   }
 
@@ -97,57 +84,4 @@ const caption = leafCaption[lang];
     margin-top: 28px;
   }
 
-  /* The drawing is mounted like a herbarium specimen: sheet, paper tape, label. */
-  .specimen {
-    position: relative;
-    justify-self: center;
-    width: 100%;
-    max-width: 420px;
-    margin: 0;
-    padding: 26px 26px 18px;
-    border: 1px solid var(--line);
-    border-radius: 2px;
-    background: var(--sheet);
-  }
-
-  @media (max-width: 600px) {
-    .specimen {
-      max-width: 320px;
-    }
-  }
-
-  .tape {
-    position: absolute;
-    width: 74px;
-    height: 22px;
-    background: var(--tape);
-  }
-
-  .tape-top {
-    top: 7%;
-    left: 46%;
-    rotate: -8deg;
-  }
-
-  .tape-stem {
-    bottom: 118px;
-    left: 40%;
-    rotate: 6deg;
-  }
-
-  .tag {
-    width: fit-content;
-    max-width: 250px;
-    margin: 6px 0 0 auto;
-    padding: 8px 12px;
-    border: 1px solid var(--ink);
-    background: var(--sheet);
-    font-size: 13.5px;
-    line-height: 1.4;
-  }
-
-  .tag b {
-    font-family: var(--title);
-    font-size: 15px;
-  }
 </style>

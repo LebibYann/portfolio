@@ -22,8 +22,3 @@ export const person = {
   cvPath: '/cv-yann-lebib.pdf',
 } as const;
 
-/** Caption of the leaf drawing in the hero. */
-export const leafCaption: Localized<{ title: string; text: string }> = {
-  fr: { title: 'Feuille et réseau.', text: 'La sève va là où il faut, sans détour ; un bon service numérique aussi.' },
-  en: { title: 'Leaf and network.', text: 'Sap goes where it is needed, without detours; so should a good digital service.' },
-};

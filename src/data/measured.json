@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-15",
   "url": "https://yann-lebib.dev/",
   "weightKB": 52,
   "requests": 5,
   "jsKB": 12.6,
-  "lcpSeconds": 0.96,
+  "lcpSeconds": 0.94,
   "cls": 0,
   "lighthouse": {
     "performance": 100,
